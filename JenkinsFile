@@ -120,22 +120,24 @@ pipeline {
         // 8. DEPLOYMENT
         stage('Deployment') {
             steps {
+                echo 'Deploying TaskFlow to EC2'
+
                 sshagent(credentials: ['taskflow-ec2-ssh']) {
                     sh '''
                         scp -o StrictHostKeyChecking=no \
                         taskflow-web/target/*.jar \
                         ec2-user@$DEPLOY_HOST:/tmp/taskflow.jar
-        
+
                         ssh -o StrictHostKeyChecking=no \
                         ec2-user@$DEPLOY_HOST \
                         'sudo install -m 0644 /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
-                         sudo chown taskflow:taskflow /opt/taskflow/taskflow.jar &&
                          sudo systemctl restart taskflow &&
                          sudo systemctl is-active --quiet taskflow'
                     '''
                 }
             }
         }
+    }
 
     // FEEDBACK
     post {

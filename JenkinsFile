@@ -10,7 +10,7 @@ pipeline {
 
     environment {
         SONAR_PROJECT_KEY = 'taskflow'
-        DEPLOY_HOST = '100.48.98.72'
+        DEPLOY_HOST = '172.31.20.167'
     }
 
     stages {
@@ -124,17 +124,18 @@ pipeline {
                     sh '''
                         scp -o StrictHostKeyChecking=no \
                         taskflow-web/target/*.jar \
-                        ubuntu@$DEPLOY_HOST:/tmp/taskflow.jar
-
+                        ec2-user@$DEPLOY_HOST:/tmp/taskflow.jar
+        
                         ssh -o StrictHostKeyChecking=no \
-                        ubuntu@$DEPLOY_HOST \
-                        'sudo mv /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
-                         sudo systemctl restart taskflow'
+                        ec2-user@$DEPLOY_HOST \
+                        'sudo install -m 0644 /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
+                         sudo chown taskflow:taskflow /opt/taskflow/taskflow.jar &&
+                         sudo systemctl restart taskflow &&
+                         sudo systemctl is-active --quiet taskflow'
                     '''
                 }
             }
         }
-    }
 
     // FEEDBACK
     post {

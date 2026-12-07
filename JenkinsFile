@@ -1,0 +1,129 @@
+
+pipeline {
+
+    agent any
+
+    tools {
+        jdk 'JDK21'
+        maven 'Maven3'
+    }
+
+    environment {
+        SONAR_PROJECT_KEY = 'taskflow'
+        DEPLOY_HOST = 'YOUR_EC2_PUBLIC_IP'
+    }
+
+    stages {
+
+        // 1. CODE CHECKOUT
+        stage('Code Checkout') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
+        // 2. BUILD AND UNIT TEST
+        stage('Build and Unit Test') {
+            steps {
+                echo 'Building and testing Maven application'
+                sh 'mvn clean test'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true,
+                          testResults: '**/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        // 3. STATIC ANALYSIS
+        stage('Static Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn sonar:sonar -Dsonar.projectKey=taskflow'
+                }
+            }
+        }
+
+        // 4. QUALITY GATE
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    script {
+                        def qg = waitForQualityGate(
+                            abortPipeline: true
+                        )
+                        echo "Quality Gate: ${qg.status}"
+                    }
+                }
+            }
+        }
+
+        // 5. ARTIFACT PACKAGING
+        stage('Artifact Packaging') {
+            steps {
+                echo 'Creating JAR artifacts'
+                sh 'mvn package -DskipTests'
+
+                archiveArtifacts(
+                    artifacts: '**/target/*.jar',
+                    fingerprint: true
+                )
+            }
+        }
+
+        // 6. SECURITY SCAN
+        stage('Security Scan') {
+            steps {
+                echo 'Scanning third-party dependencies'
+                sh 'mvn org.owasp:dependency-check-maven:12.1.0:aggregate'
+            }
+        }
+
+        // 7. PUBLISH TO NEXUS
+        stage('Publish to Nexus') {
+            steps {
+                withMaven(
+                    maven: 'Maven3',
+                    mavenSettingsConfig: 'maven-settings'
+                ) {
+                    sh 'mvn deploy -DskipTests'
+                }
+            }
+        }
+
+        // 8. DEPLOYMENT
+        stage('Deployment') {
+            steps {
+                sshagent(credentials: ['taskflow-ec2-ssh']) {
+                    sh '''
+                        scp -o StrictHostKeyChecking=no \
+                        taskflow-web/target/*.jar \
+                        ubuntu@$DEPLOY_HOST:/tmp/taskflow.jar
+
+                        ssh -o StrictHostKeyChecking=no \
+                        ubuntu@$DEPLOY_HOST \
+                        'sudo mv /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
+                         sudo systemctl restart taskflow'
+                    '''
+                }
+            }
+        }
+    }
+
+    // FEEDBACK
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check console output.'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
+        }
+    }
+}

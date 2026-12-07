@@ -75,11 +75,18 @@ pipeline {
             }
         }
 
-        // 6. SECURITY SCAN
+        // SECURITY SCANNING USING TRIVY
         stage('Security Scan') {
             steps {
-                echo 'Scanning third-party dependencies'
-                sh 'mvn org.owasp:dependency-check-maven:12.1.0:aggregate'
+                echo 'Scanning application dependencies using Trivy'
+        
+                sh '''
+                    trivy fs \
+                    --scanners vuln \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    .
+                '''
             }
         }
 

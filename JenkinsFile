@@ -90,15 +90,60 @@ pipeline {
             }
         }
 
-        // 7. PUBLISH TO NEXUS
+        // 7. Publish to Nexus
         stage('Publish to Nexus') {
             steps {
-                withMaven(
-                    maven: 'Maven3',
-                    mavenSettingsConfig: 'maven-settings'
-                ) {
-                    sh 'mvn deploy -DskipTests'
-                }
+        
+                echo 'Uploading TaskFlow artifacts to Nexus'
+        
+                nexusArtifactUploader(
+                    nexusVersion: 'nexus3',
+                    protocol: 'http',
+                    nexusUrl: '172.31.19.248:8081',
+                    groupId: 'com.taskflow',
+                    version: '1.0.0',
+                    repository: 'maven-releases',
+                    credentialsId: 'nexus-login',
+        
+                    artifacts: [
+        
+                        [
+                            artifactId: 'taskflow-parent',
+                            classifier: '',
+                            file: 'pom.xml',
+                            type: 'pom'
+                        ],
+        
+                        [
+                            artifactId: 'taskflow-core',
+                            classifier: '',
+                            file: 'taskflow-core/pom.xml',
+                            type: 'pom'
+                        ],
+        
+                        [
+                            artifactId: 'taskflow-core',
+                            classifier: '',
+                            file: 'taskflow-core/target/taskflow-core-1.0.0.jar',
+                            type: 'jar'
+                        ],
+        
+                        [
+                            artifactId: 'taskflow-web',
+                            classifier: '',
+                            file: 'taskflow-web/pom.xml',
+                            type: 'pom'
+                        ],
+        
+                        [
+                            artifactId: 'taskflow-web',
+                            classifier: '',
+                            file: 'taskflow-web/target/taskflow-web-1.0.0.jar',
+                            type: 'jar'
+                        ]
+        
+                    ]
+                )
             }
         }
 

@@ -121,12 +121,12 @@ pipeline {
         stage('Deployment') {
             steps {
                 sshagent(credentials: ['taskflow-ec2-ssh']) {
-        
+
                     sh '''
                         scp -o StrictHostKeyChecking=no \
                         taskflow-web/target/*.jar \
                         ec2-user@$DEPLOY_HOST:/tmp/taskflow.jar
-        
+
                         ssh -o StrictHostKeyChecking=no \
                         ec2-user@$DEPLOY_HOST \
                         'sudo install -m 0644 /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
@@ -136,6 +136,8 @@ pipeline {
                 }
             }
         }
+    }  // Closing stages block
+
     // FEEDBACK
     post {
         success {
@@ -150,4 +152,5 @@ pipeline {
             echo 'Pipeline execution completed.'
         }
     }
-}
+}  // Closing pipeline
+        

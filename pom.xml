@@ -52,20 +52,19 @@
             </plugins>
         </pluginManagement>
     </build>
+
+    <distributionManagement>
+             <repository>
+                 <id>nexus-releases</id>
+                 <name>TaskFlow Release Repository</name>
+                 <url>http://172.31.19.248:8081/repository/maven-releases/</url>
+             </repository>
+             <snapshotRepository>
+                 <id>nexus-snapshots</id>
+                 <name>TaskFlow Snapshot Repository</name>
+                 <url>http://172.31.19.248:8081/repository/maven-snapshots/</url>
+             </snapshotRepository>
+     </distributionManagement>
 </project>
 
-<distributionManagement>
 
-    <repository>
-        <id>nexus-releases</id>
-        <name>TaskFlow Release Repository</name>
-        <url>http://172.31.19.248:8081/repository/maven-releases/</url>
-    </repository>
-
-    <snapshotRepository>
-        <id>nexus-snapshots</id>
-        <name>TaskFlow Snapshot Repository</name>
-        <url>http://172.31.19.248:8081/repository/maven-snapshots/</url>
-    </snapshotRepository>
-
-</distributionManagement>

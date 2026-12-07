@@ -97,7 +97,7 @@ pipeline {
                     nexusUrl: '172.31.19.248:8081',
                     groupId: 'com.taskflow',
                     version: '1.0.0',
-                    repository: 'taskflow-releases',
+                    repository: 'Taskflowrepo',
                     credentialsId: 'nexus',
                     artifacts: [
                         [
@@ -122,7 +122,7 @@ pipeline {
             steps {
                 echo 'Deploying TaskFlow to EC2'
 
-                sshagent(credentials: ['taskflow-ec2-ssh']) {
+                sshagent(credentials: ['deploy']) {
                     sh '''
                         scp -o StrictHostKeyChecking=no \
                         taskflow-web/target/*.jar \

@@ -104,7 +104,7 @@ pipeline {
                     protocol: 'http',
                     nexusUrl: '172.31.47.166:8081',
                     groupId: 'com.taskflow',
-                    version: '1.0.0',
+                    version: '2.0.0',
                     repository: 'Taskflowrepo',
                     credentialsId: 'nexus',
                     artifacts: [

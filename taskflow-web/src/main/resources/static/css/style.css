@@ -17,3 +17,123 @@
 footer{text-align:center;color:#a0a3b2;font-size:10px;padding:25px}footer span{padding:0 5px}.alert{padding:10px 14px;border-radius:8px;font-size:11px;margin-bottom:12px}.success{background:#eaf8f1;color:#318b64}.error{background:#fff0f0;color:#c34e58}.error-page{max-width:460px;margin:15vh auto;text-align:center;background:white;padding:40px;border:1px solid var(--line);border-radius:16px}.error-page h1{font:700 22px Manrope}.error-page p{color:#888;font-size:13px}.link-button{display:inline-block;text-decoration:none}
 @media(max-width:900px){.sidebar{width:190px}.main-content{padding:28px 24px}.task-layout{grid-template-columns:1fr}.add-panel{max-width:none}}
 @media(max-width:620px){.sidebar{display:none}.main-content{padding:20px 14px}.stats{gap:8px}.stat-card{padding:13px 10px}.stat-card>strong{font-size:22px}.stat-top{font-size:10px}.welcome{padding:22px}.welcome-art{padding:0;font-size:65px}.task-panel{padding:17px 13px}.status{display:none}.today-chip{font-size:10px}}
+
+
+
+/* =================================
+   TASKFLOW - GREEN THEME (VERSION 2)
+   ================================= */
+
+:root {
+    --purple: #16865d;
+    --bg: #f4faf6;
+}
+
+/* Logo */
+.brand-mark {
+    background: #16865d;
+}
+
+/* Sidebar navigation */
+.nav-link.active {
+    background: #e5f5ec;
+    color: #137a53;
+}
+
+/* Sidebar note */
+.sidebar-note {
+    background: #f0faf4;
+    border-color: #dcefe4;
+}
+
+.note-icon {
+    color: #16865d;
+}
+
+/* Welcome banner */
+.welcome {
+    background: linear-gradient(110deg, #137a53, #35a875);
+}
+
+.welcome .eyebrow {
+    color: #d6f5e3;
+}
+
+.welcome p:last-child {
+    color: #e7f9ee;
+}
+
+/* Statistics */
+.purple {
+    background: #e5f5ec;
+    color: #16865d;
+}
+
+.green {
+    background: #e5f5ec;
+    color: #16865d;
+}
+
+/* Task count */
+.count-pill {
+    background: #e5f5ec;
+    color: #137a53;
+}
+
+/* Filters */
+.filters a.selected {
+    background: #e5f5ec;
+    color: #137a53;
+}
+
+/* Completed task checkbox */
+.check-button.checked {
+    background: #16865d;
+    border-color: #16865d;
+}
+
+/* Edit button */
+.edit-form button {
+    background: #e5f5ec;
+    color: #137a53;
+}
+
+/* Empty state */
+.empty-state div {
+    color: #16865d;
+}
+
+/* Add task icon */
+.add-icon {
+    background: #e5f5ec;
+    color: #16865d;
+}
+
+/* Input focus */
+.add-panel input:focus,
+.add-panel textarea:focus {
+    border-color: #35a875;
+}
+
+/* Add task button */
+.primary-button {
+    background: #16865d;
+}
+
+.primary-button:hover {
+    background: #106b49;
+}
+
+/* Tips section */
+.tip {
+    background: #f0faf4;
+}
+
+.tip span {
+    color: #16865d;
+}
+
+/* Date indicator */
+.today-chip:first-letter {
+    color: #16865d;
+}

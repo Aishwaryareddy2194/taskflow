@@ -9,7 +9,7 @@ pipeline {
 
     environment {
         SONAR_PROJECT_KEY = 'taskflow'
-        DEPLOY_HOST = '172.31.34.220'
+        DEPLOY_HOST = '172.31.39.240'
     }
 
     stages {
@@ -102,18 +102,12 @@ pipeline {
                 nexusArtifactUploader(
                     nexusVersion: 'nexus3',
                     protocol: 'http',
-                    nexusUrl: '172.31.44.73:8081',
+                    nexusUrl: '172.31.47.166:8081',
                     groupId: 'com.taskflow',
                     version: '1.0.0',
                     repository: 'Taskflowrepo',
                     credentialsId: 'nexus',
                     artifacts: [
-                        [
-                            artifactId: 'taskflow-parent',
-                            classifier: '',
-                            file: 'pom.xml',
-                            type: 'pom'
-                        ],
                         [
                             artifactId: 'taskflow-core',
                             classifier: '',

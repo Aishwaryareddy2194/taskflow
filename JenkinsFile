@@ -5,11 +5,11 @@ pipeline {
     tools {
         jdk 'JDK21'
         maven 'Maven3'
-    } 
+    }
 
     environment {
         SONAR_PROJECT_KEY = 'taskflow'
-        DEPLOY_HOST = '172.31.20.167'
+        DEPLOY_HOST = '172.31.34.220'
     }
 
     stages {
@@ -28,20 +28,24 @@ pipeline {
                 echo 'Building and testing Maven application'
                 sh 'mvn clean test'
             }
+
             post {
                 always {
-                    junit allowEmptyResults: true,
-                          testResults: '**/target/surefire-reports/*.xml'
+                    junit(
+                        allowEmptyResults: true,
+                        testResults: '**/target/surefire-reports/*.xml'
+                    )
                 }
             }
         }
 
-       stage('Static Analysis') {
+        // 3. STATIC ANALYSIS
+        stage('Static Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     sh '''
                         mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                        -Dsonar.projectKey=taskflow
+                        -Dsonar.projectKey=$SONAR_PROJECT_KEY
                     '''
                 }
             }
@@ -65,6 +69,7 @@ pipeline {
         stage('Artifact Packaging') {
             steps {
                 echo 'Creating JAR artifacts'
+
                 sh 'mvn package -DskipTests'
 
                 archiveArtifacts(
@@ -74,11 +79,11 @@ pipeline {
             }
         }
 
-        // 6. Security Scan
+        // 6. SECURITY SCAN
         stage('Security Scan') {
             steps {
-                echo 'Scanning third-party dependencies using Trivy'
-        
+                echo 'Scanning dependencies using Trivy'
+
                 sh '''
                     trivy fs \
                     --scanners vuln \
@@ -88,22 +93,44 @@ pipeline {
                 '''
             }
         }
+
+        // 7. PUBLISH TO NEXUS
         stage('Publish to Nexus') {
             steps {
+                echo 'Publishing TaskFlow artifacts to Nexus'
+
                 nexusArtifactUploader(
                     nexusVersion: 'nexus3',
                     protocol: 'http',
-                    nexusUrl: '172.31.19.248:8081',
+                    nexusUrl: '172.31.44.73:8081',
                     groupId: 'com.taskflow',
                     version: '1.0.0',
                     repository: 'Taskflowrepo',
                     credentialsId: 'nexus',
                     artifacts: [
                         [
+                            artifactId: 'taskflow-parent',
+                            classifier: '',
+                            file: 'pom.xml',
+                            type: 'pom'
+                        ],
+                        [
+                            artifactId: 'taskflow-core',
+                            classifier: '',
+                            file: 'taskflow-core/pom.xml',
+                            type: 'pom'
+                        ],
+                        [
                             artifactId: 'taskflow-core',
                             classifier: '',
                             file: 'taskflow-core/target/taskflow-core-1.0.0.jar',
                             type: 'jar'
+                        ],
+                        [
+                            artifactId: 'taskflow-web',
+                            classifier: '',
+                            file: 'taskflow-web/pom.xml',
+                            type: 'pom'
                         ],
                         [
                             artifactId: 'taskflow-web',
@@ -119,23 +146,37 @@ pipeline {
         // 8. DEPLOYMENT
         stage('Deployment') {
             steps {
+                echo 'Deploying TaskFlow application to Ubuntu EC2'
+
                 sshagent(credentials: ['taskflow-ec2-ssh']) {
 
                     sh '''
+                        set -e
+
+                        JAR_FILE=$(find taskflow-web/target \
+                            -maxdepth 1 -type f -name '*.jar' \
+                            ! -name 'original-*.jar' | head -n 1)
+
+                        if [ -z "$JAR_FILE" ]; then
+                            echo "Executable JAR not found"
+                            exit 1
+                        fi
+
                         scp -o StrictHostKeyChecking=no \
-                        taskflow-web/target/*.jar \
-                        ec2-user@$DEPLOY_HOST:/tmp/taskflow.jar
+                        "$JAR_FILE" \
+                        ubuntu@$DEPLOY_HOST:/tmp/taskflow.jar
 
                         ssh -o StrictHostKeyChecking=no \
-                        ec2-user@$DEPLOY_HOST \
-                        'sudo install -m 0644 /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
+                        ubuntu@$DEPLOY_HOST \
+                        'sudo install -o taskflow -g taskflow -m 0644 \
+                         /tmp/taskflow.jar /opt/taskflow/taskflow.jar &&
                          sudo systemctl restart taskflow &&
                          sudo systemctl is-active --quiet taskflow'
                     '''
                 }
             }
         }
-    }  // Closing stages block
+    }
 
     // FEEDBACK
     post {
@@ -151,5 +192,4 @@ pipeline {
             echo 'Pipeline execution completed.'
         }
     }
-}  // Closing pipeline
-        
+}
